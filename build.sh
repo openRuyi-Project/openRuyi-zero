@@ -119,7 +119,8 @@ for linux in "${linux_packages[@]}"; do
     mkdir linux-modules-install/usr
     mv linux-modules-install/lib linux-modules-install/usr/lib
   fi
-  depmod -b linux-modules-install/usr "$kernel_ver"
+  moddir_ver="$(ls linux-modules-install/usr/lib/modules)"
+  depmod -b linux-modules-install/usr "$moddir_ver"
   mkcpio linux-modules-install > "$linux_modules_out"
   padinitramfs "$linux_modules_out"
   outputs+=("$linux_modules_out")
