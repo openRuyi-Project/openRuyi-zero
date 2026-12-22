@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - name: Install host deps
-      run:  sudo apt install -y qemu-user-static binfmt-support
+      run:  sudo apt install -y qemu-user-binfmt binfmt-support
     - uses: actions/checkout@v6
     - name: Build Docker image
       run:  docker build -t buildenv .
@@ -28,3 +28,18 @@ jobs:
         name: output
     - name: Smoke test
       run:  docker run --rm -v "$(pwd):$(pwd)" -w "$(pwd)" buildenv ./smoke-test.tcl
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/download-artifact@v8
+      with:
+        name: output
+        path: out
+    - run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "openRuyi Zero $GITHUB_REF_NAME" out/*
+      env:
+        GH_TOKEN: ${{ github.token }}
