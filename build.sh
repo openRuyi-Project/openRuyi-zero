@@ -80,6 +80,17 @@ dnf5 clean "${dnf5args[@]}" all
 (( ${#force_packages[@]} )) && forceinstall "${force_packages[@]}"
 (( ${#force_erase_packages[@]} )) && rpm --noscripts --nodeps --root "$wd/root/" -e "${force_erase_packages[@]}"
 
+# /etc/os-release points to /usr/lib/os-release in the installed rootfs.
+cat > root/usr/lib/os-release <<'EOF'
+NAME="openRuyi"
+PRETTY_NAME="openRuyi 27 LTS Preview RC0"
+ID="openruyi"
+ID_LIKE="openruyi"
+LOGO="openRuyi"
+VERSION_ID="27-LTS-Preview-RC0"
+VERSION="27 LTS Preview RC0"
+EOF
+
 {
     mkcpio rootfs.extra
     mkcpio root
